@@ -1,0 +1,37 @@
+# Entorno y secretos (NUNCA subir .env reales)
+.env
+.env.dev
+.env.test
+.env.prod
+!.env.example
+!.env.dev.example
+!.env.test.example
+!.env.prod.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+
+# Cobertura y reportes de pruebas
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+junit.xml
+
+# Node / Frontend (por si se agregan herramientas locales)
+node_modules/
+
+# Sistema operativo / Editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
