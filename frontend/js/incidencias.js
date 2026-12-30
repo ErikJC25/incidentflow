@@ -49,12 +49,10 @@ async function iniciarPanel() {
   const formFiltros = $('#form-filtros');
   const btnLimpiar = $('#btn-limpiar');
 
-  llenarSelect($('#filtro-prioridad'), PRIORIDADES, ETIQUETAS.prioridad);
-  llenarSelect($('#filtro-estado'), ESTADOS, ETIQUETAS.estado);
-
-  await cargarUsuarios();
-  llenarSelectUsuarios($('#filtro-responsable'));
-
+  // Los manejadores se conectan ANTES de cualquier espera. Si se conectaran
+  // despues de un `await`, durante esos milisegundos el formulario no tendria
+  // quien lo intercepte y el navegador haria un envio nativo, recargando la
+  // pagina y perdiendo lo escrito.
   formFiltros.addEventListener('submit', (evento) => {
     evento.preventDefault();
     cargarListado();
@@ -64,6 +62,12 @@ async function iniciarPanel() {
     formFiltros.reset();
     cargarListado();
   });
+
+  llenarSelect($('#filtro-prioridad'), PRIORIDADES, ETIQUETAS.prioridad);
+  llenarSelect($('#filtro-estado'), ESTADOS, ETIQUETAS.estado);
+
+  await cargarUsuarios();
+  llenarSelectUsuarios($('#filtro-responsable'));
 
   await Promise.all([cargarIndicadores(), cargarListado()]);
 }
@@ -192,22 +196,26 @@ async function iniciarIncidencia() {
   if (!exigirSesion()) return;
   montarBarra();
 
-  llenarSelect($('#campo-prioridad'), PRIORIDADES, ETIQUETAS.prioridad);
-  llenarSelect($('#campo-estado'), ESTADOS, ETIQUETAS.estado);
-
-  await cargarUsuarios();
-  llenarSelectUsuarios($('#campo-responsable'));
-
+  // Conectar los manejadores antes de cualquier espera (ver nota en iniciarPanel).
   $('#form-incidencia').addEventListener('submit', guardarIncidencia);
   $('#btn-reabrir').addEventListener('click', reabrirIncidencia);
   $('#btn-eliminar').addEventListener('click', eliminarDesdeDetalle);
 
+  llenarSelect($('#campo-prioridad'), PRIORIDADES, ETIQUETAS.prioridad);
+  llenarSelect($('#campo-estado'), ESTADOS, ETIQUETAS.estado);
+
   const id = parametroUrl('id');
-  if (id) {
-    await modoEdicion(id);
-  } else {
-    modoCreacion();
-  }
+
+  // En modo creacion los valores por defecto (fecha de hoy, prioridad) se
+  // aplican de inmediato, sin esperar a la red: asi el formulario esta
+  // completo desde el primer instante y un envio rapido no falla por un
+  // campo que la aplicacion iba a rellenar sola.
+  if (!id) modoCreacion();
+
+  await cargarUsuarios();
+  llenarSelectUsuarios($('#campo-responsable'));
+
+  if (id) await modoEdicion(id);
 }
 
 /** RF03 — Alta de una incidencia nueva. */
