@@ -1,0 +1,12 @@
+============================================
+  IncidentFlow — Preparacion del ambiente
+============================================
+[OK] Docker detectado: Docker version 29.10.1, build c48360f
+[OK] Docker Compose detectado: 5.8.1
+[OK] Python detectado: Python 3.12.10
+[CREADO] .env.dev a partir de .env.dev.example. Recuerda ajustar tus credenciales locales.
+[CREADO] .env.test a partir de .env.test.example. Recuerda ajustar tus credenciales locales.
+[CREADO] .env.prod a partir de .env.prod.example. Recuerda ajustar tus credenciales locales.
+
+[LISTO] Ambiente preparado correctamente.
+Siguiente paso: ./scripts/run.sh dev | test | prod
