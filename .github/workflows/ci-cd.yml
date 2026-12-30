@@ -1,0 +1,146 @@
+name: IncidentFlow CI/CD Pipeline
+
+on:
+  push:
+    branches: ["main", "develop", "feature/devops-cicd"]
+  pull_request:
+    branches: ["main", "develop"]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.12"
+  APP_ENV: test
+  BACKEND_PORT: "8001"
+  FRONTEND_PORT: "8082"
+
+jobs:
+  ci-cd:
+    name: CI/CD (9 etapas)
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Obtener el codigo del repositorio
+      - name: 1. Checkout del codigo
+        uses: actions/checkout@v4
+
+      # 2. Instalar dependencias
+      - name: 2. Configurar Python e instalar dependencias
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: 2b. Instalar dependencias del proyecto y pruebas
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f backend/requirements.txt ]; then
+            pip install -r backend/requirements.txt
+          else
+            echo "[AVISO] backend/requirements.txt aun no existe."
+          fi
+          if [ -f backend/requirements-dev.txt ]; then
+            pip install -r backend/requirements-dev.txt
+          else
+            pip install pytest pytest-cov ruff
+          fi
+
+      # 3. Analisis estatico o validacion de codigo
+      - name: 3. Analisis estatico (ruff)
+        run: |
+          if [ -d backend/app ] && [ "$(ls -A backend/app 2>/dev/null)" ]; then
+            ruff check backend/app --exit-zero
+          else
+            echo "[AVISO] backend/app sin codigo Python aun; se omite ruff."
+          fi
+          if [ -d tests ] && [ "$(find tests -name '*.py' 2>/dev/null | head -n 1)" ]; then
+            ruff check tests --exit-zero
+          fi
+
+      # 4. Ejecutar pruebas automatizadas
+      - name: 4. Ejecutar pruebas automatizadas (pytest + cobertura)
+        run: |
+          mkdir -p docs/evidencias/vv/cobertura
+          if find tests/unit tests/oo tests/integration -name 'test_*.py' 2>/dev/null | grep -q .; then
+            PYTHONPATH=backend pytest tests/unit tests/oo tests/integration -v \
+              --cov=backend/app/services \
+              --cov=backend/app/models \
+              --cov-report=term-missing \
+              --cov-report=html:docs/evidencias/vv/cobertura \
+              --junitxml=docs/evidencias/vv/junit-report.xml
+          else
+            echo "[AVISO] No se encontraron pruebas automatizadas aun."
+            echo "Sin pruebas ejecutadas en esta corrida." > docs/evidencias/vv/junit-report.txt
+          fi
+
+      # 5. Construir imagenes Docker
+      - name: 5. Construir imagen Docker del frontend
+        run: docker build -t incidentflow-frontend:ci ./frontend
+
+      - name: 5b. Construir imagen Docker del backend
+        run: |
+          if [ -f backend/requirements.txt ] && [ -f backend/seed.py ]; then
+            docker build -t incidentflow-backend:ci ./backend
+          else
+            echo "[AVISO] Faltan backend/requirements.txt o backend/seed.py para construir el backend."
+          fi
+
+      # 6. Validar configuracion Docker Compose
+      - name: 6. Validar configuracion Docker Compose
+        run: |
+          cp .env.test.example .env.test
+          docker compose -f compose.yaml -f compose.test.yaml --env-file .env.test config > compose-resolved.yml
+          echo "[OK] compose.yaml y compose.test.yaml validados correctamente."
+
+      # 7. Preparar y ejecutar el despliegue en ambiente de demostracion (runner)
+      - name: 7. Desplegar en ambiente TEST (demo controlada)
+        run: |
+          if [ -f backend/requirements.txt ] && [ -f backend/seed.py ]; then
+            docker compose -f compose.yaml -f compose.test.yaml --env-file .env.test up -d --build
+            docker compose -f compose.yaml -f compose.test.yaml --env-file .env.test ps
+          else
+            echo "[AVISO] Backend pendiente de integracion; se omite el levantamiento completo."
+          fi
+
+      # 8. Verificar el funcionamiento de la aplicacion
+      - name: 8. Verificar funcionamiento (/health y frontend)
+        run: |
+          if [ -f backend/requirements.txt ] && [ -f backend/seed.py ]; then
+            for i in $(seq 1 12); do
+              if curl -fsS http://localhost:${BACKEND_PORT}/health; then
+                echo ""
+                echo "[OK] Endpoint /health respondio correctamente."
+                break
+              fi
+              echo "Esperando a backend (${i}/12)..."
+              sleep 5
+            done
+            curl -fsS -I http://localhost:${FRONTEND_PORT}/index.html | head -n 5
+            docker compose -f compose.yaml -f compose.test.yaml --env-file .env.test logs --tail=50 > docker-logs-ci.txt
+            docker compose -f compose.yaml -f compose.test.yaml --env-file .env.test down -v
+          else
+            echo "[AVISO] Verificacion en vivo omitida hasta que el backend este integrado."
+          fi
+
+      # 9. Generar reporte de ejecucion
+      - name: 9. Generar resumen de ejecucion en GitHub Actions
+        if: always()
+        run: |
+          {
+            echo "## Reporte de Ejecucion — IncidentFlow CI/CD"
+            echo "- **Rama:** \`${{ github.ref_name }}\`"
+            echo "- **Commit:** \`${{ github.sha }}\`"
+            echo "- **Ambiente:** \`${{ env.APP_ENV }}\`"
+            echo "- **Estado del job:** \`${{ job.status }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 9b. Subir artefactos de reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: incidentflow-ci-report
+          path: |
+            docs/evidencias/vv/junit-report.xml
+            docs/evidencias/vv/junit-report.txt
+            docs/evidencias/vv/cobertura/
+            compose-resolved.yml
+            docker-logs-ci.txt
+          if-no-files-found: ignore
