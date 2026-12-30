@@ -299,6 +299,42 @@ const mock = (() => {
   let siguienteId = 6;
   let siguienteHistorial = 3;
 
+  // --- Persistencia del estado simulado -----------------------------------
+  // Sin esto el estado se perderia en cada cambio de pagina: crear una
+  // incidencia y abrir su detalle daria 404. Se usa sessionStorage para que
+  // al cerrar la pestana se vuelva a los datos iniciales.
+  const CLAVE_ESTADO = 'incidentflow_mock';
+
+  function guardarEstado() {
+    try {
+      sessionStorage.setItem(CLAVE_ESTADO, JSON.stringify({
+        usuarios: usuariosDemo,
+        incidencias: incidenciasDemo,
+        historial: historialDemo,
+        siguienteId,
+        siguienteHistorial,
+      }));
+    } catch (error) {
+      // sessionStorage no disponible: el modo simulado sigue sin persistir.
+    }
+  }
+
+  (function restaurarEstado() {
+    try {
+      const crudo = sessionStorage.getItem(CLAVE_ESTADO);
+      if (!crudo) return;
+      const guardado = JSON.parse(crudo);
+      usuariosDemo.length = 0;
+      usuariosDemo.push(...guardado.usuarios);
+      incidenciasDemo = guardado.incidencias;
+      historialDemo = guardado.historial;
+      siguienteId = guardado.siguienteId;
+      siguienteHistorial = guardado.siguienteHistorial;
+    } catch (error) {
+      // Estado guardado corrupto: se arranca con los datos iniciales.
+    }
+  })();
+
   const sinPassword = (u) => ({ id: u.id, nombre: u.nombre, email: u.email, rol: u.rol });
   const copia = (o) => JSON.parse(JSON.stringify(o));
 
@@ -318,6 +354,7 @@ const mock = (() => {
       }
       const nuevo = { id: usuariosDemo.length + 1, nombre: nombre.trim(), email, rol: ROLES.includes(rol) ? rol : 'usuario', password };
       usuariosDemo.push(nuevo);
+      guardarEstado();
       return sinPassword(nuevo);
     },
 
@@ -359,6 +396,7 @@ const mock = (() => {
         responsable_id: datos.responsable_id ? Number(datos.responsable_id) : null,
       };
       incidenciasDemo.push(nueva);
+      guardarEstado();
       return copia(nueva);
     },
 
@@ -426,6 +464,7 @@ const mock = (() => {
           i[campo] = efectivos[campo];
         }
       }
+      guardarEstado();
       return copia(i);
     },
 
@@ -438,6 +477,7 @@ const mock = (() => {
         throw new ApiError(400, 'El responsable asignado no existe.');
       }
       i.responsable_id = Number(responsableId);
+      guardarEstado();
       return copia(i);
     },
 
@@ -452,6 +492,7 @@ const mock = (() => {
       if (incidenciasDemo.length === antes) {
         throw new ApiError(404, 'La incidencia solicitada no existe.');
       }
+      guardarEstado();
       return { message: 'Incidencia eliminada' };
     },
 

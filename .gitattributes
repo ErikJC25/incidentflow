@@ -1,0 +1,32 @@
+# Normalizacion de finales de linea para IncidentFlow
+#
+# El equipo trabaja en Windows, pero el codigo se ejecuta dentro de
+# contenedores Linux. Sin este archivo, Git entrega los ficheros con
+# CRLF en Windows y algunos fallan al ejecutarse en el contenedor con
+# errores que no se parecen en nada a su causa real.
+
+# Por defecto: Git detecta los archivos de texto y los guarda con LF
+# en el repositorio, entregando a cada quien lo que su sistema usa.
+* text=auto
+
+# Estos SIEMPRE se entregan con LF, incluso en Windows, porque se
+# ejecutan o se leen dentro de contenedores Linux.
+*.sh            text eol=lf
+*.bash          text eol=lf
+Dockerfile      text eol=lf
+*.dockerfile    text eol=lf
+.dockerignore   text eol=lf
+*.conf          text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+*.py            text eol=lf
+.env*           text eol=lf
+
+# Binarios: Git no debe intentar convertir nada aqui.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.pdf           binary
+*.ico           binary
+*.zip           binary
