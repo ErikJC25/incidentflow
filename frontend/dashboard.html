@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IncidentFlow — Panel</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- T-13 · Panel de incidencias: RF10 indicadores, RF04 listado, RF08 filtros -->
+
+  <header class="barra">
+    <a href="dashboard.html" class="marca" style="text-decoration:none; color:inherit">
+      <span class="marca__icono" aria-hidden="true">IF</span>
+      <span>IncidentFlow</span>
+    </a>
+    <div class="barra__usuario">
+      <span class="barra__nombre">
+        <strong data-test="usuario-nombre" id="usuario-nombre">—</strong>
+        · <span data-test="usuario-rol" id="usuario-rol">—</span>
+      </span>
+      <button type="button" class="boton boton--secundario boton--pequeno"
+              id="btn-logout" data-test="btn-logout">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="contenido">
+
+    <div class="encabezado-seccion">
+      <div>
+        <h1>Panel de incidencias</h1>
+        <p class="texto-suave">Estado general del soporte técnico de TechSolutions.</p>
+      </div>
+      <a href="incidencia.html" class="boton boton--primario" data-test="btn-nueva-incidencia">
+        Nueva incidencia
+      </a>
+    </div>
+
+    <div class="aviso aviso--error" id="aviso-dashboard" data-test="aviso-dashboard" role="alert"></div>
+
+    <!-- ===================== RF10 · Panel de indicadores ===================== -->
+    <section aria-label="Indicadores">
+      <div class="indicadores" id="indicadores">
+
+        <div class="indicador indicador--destacado">
+          <div class="indicador__etiqueta">Total</div>
+          <div class="indicador__valor" data-test="indicador-total" id="indicador-total">—</div>
+        </div>
+
+        <div class="indicador">
+          <div class="indicador__etiqueta">Pendientes</div>
+          <div class="indicador__valor" data-test="indicador-pendiente" id="indicador-pendiente">—</div>
+        </div>
+
+        <div class="indicador">
+          <div class="indicador__etiqueta">En proceso</div>
+          <div class="indicador__valor" data-test="indicador-en_proceso" id="indicador-en_proceso">—</div>
+        </div>
+
+        <div class="indicador">
+          <div class="indicador__etiqueta">Resueltas</div>
+          <div class="indicador__valor" data-test="indicador-resuelta" id="indicador-resuelta">—</div>
+        </div>
+
+        <div class="indicador">
+          <div class="indicador__etiqueta">Cerradas</div>
+          <div class="indicador__valor" data-test="indicador-cerrada" id="indicador-cerrada">—</div>
+        </div>
+
+        <div class="indicador">
+          <div class="indicador__etiqueta">Críticas</div>
+          <div class="indicador__valor" data-test="indicador-criticas" id="indicador-criticas">—</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================= RF08 · Filtros ============================= -->
+    <section class="panel" aria-label="Filtros">
+      <h2 class="panel__titulo">Filtrar y buscar</h2>
+
+      <form id="form-filtros" data-test="form-filtros">
+        <div class="filtros">
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="filtro-busqueda">Buscar</label>
+            <input class="campo__control" type="search" id="filtro-busqueda"
+                   data-test="filtro-busqueda" placeholder="Título o descripción">
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="filtro-prioridad">Prioridad</label>
+            <select class="campo__control" id="filtro-prioridad" data-test="filtro-prioridad">
+              <option value="">Todas</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="filtro-estado">Estado</label>
+            <select class="campo__control" id="filtro-estado" data-test="filtro-estado">
+              <option value="">Todos</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="filtro-responsable">Responsable</label>
+            <select class="campo__control" id="filtro-responsable" data-test="filtro-responsable">
+              <option value="">Todos</option>
+            </select>
+          </div>
+
+          <div class="filtros__acciones">
+            <button type="submit" class="boton boton--primario" data-test="btn-filtrar">Filtrar</button>
+            <button type="button" class="boton boton--secundario" id="btn-limpiar"
+                    data-test="btn-limpiar">Limpiar</button>
+          </div>
+
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================== RF04 · Listado de incidencias =================== -->
+    <section class="panel" aria-label="Incidencias">
+      <h2 class="panel__titulo">
+        Incidencias <span data-test="contador-resultados" id="contador-resultados"></span>
+      </h2>
+
+      <div class="tabla-envoltorio">
+        <table class="tabla" data-test="tabla-incidencias" id="tabla-incidencias">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Título</th>
+              <th scope="col">Prioridad</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="columna-opcional">Responsable</th>
+              <th scope="col" class="columna-opcional">Registro</th>
+              <th scope="col"><span class="solo-lectores">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-tabla"></tbody>
+        </table>
+      </div>
+
+      <div class="estado-vacio oculto" id="estado-vacio" data-test="estado-vacio">
+        No hay incidencias que coincidan con los filtros aplicados.
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/incidencias.js"></script>
+  <script>iniciarPanel();</script>
+</body>
+</html>

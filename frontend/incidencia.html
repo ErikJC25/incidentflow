@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IncidentFlow — Incidencia</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!--
+    T-14 · Pantalla de incidencia.
+    Sin parámetro      -> modo crear   (RF03)
+    Con ?id=N          -> modo edición (RF05, RF06, RF07, RF09)
+    Regla 3: una incidencia cerrada queda bloqueada hasta que se reabre.
+  -->
+
+  <header class="barra">
+    <a href="dashboard.html" class="marca" style="text-decoration:none; color:inherit">
+      <span class="marca__icono" aria-hidden="true">IF</span>
+      <span>IncidentFlow</span>
+    </a>
+    <div class="barra__usuario">
+      <span class="barra__nombre">
+        <strong data-test="usuario-nombre" id="usuario-nombre">—</strong>
+        · <span data-test="usuario-rol" id="usuario-rol">—</span>
+      </span>
+      <button type="button" class="boton boton--secundario boton--pequeno"
+              id="btn-logout" data-test="btn-logout">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="contenido">
+
+    <div class="encabezado-seccion">
+      <div>
+        <h1 data-test="titulo-pagina" id="titulo-pagina">Nueva incidencia</h1>
+        <p class="texto-suave" data-test="subtitulo-pagina" id="subtitulo-pagina">
+          Registra un nuevo problema técnico.
+        </p>
+      </div>
+      <a href="dashboard.html" class="boton boton--secundario" data-test="btn-volver">Volver al panel</a>
+    </div>
+
+    <div class="aviso" id="aviso-incidencia" data-test="aviso-incidencia" role="alert"></div>
+
+    <!-- Aviso de bloqueo cuando la incidencia está cerrada (Regla 3) -->
+    <div class="aviso aviso--info" id="aviso-cerrada" data-test="aviso-cerrada" role="status">
+      Esta incidencia está <strong>cerrada</strong>. Para modificarla debes reabrirla primero.
+    </div>
+
+    <!-- ======================= Formulario principal ======================== -->
+    <section class="panel">
+      <h2 class="panel__titulo">Datos de la incidencia</h2>
+
+      <form id="form-incidencia" data-test="form-incidencia" novalidate>
+
+        <div class="campo" data-campo="campo-titulo">
+          <label class="campo__etiqueta" for="campo-titulo">Título <span aria-hidden="true">*</span></label>
+          <input class="campo__control" type="text" id="campo-titulo" data-test="campo-titulo"
+                 maxlength="150" placeholder="Describe el problema en una línea">
+          <p class="campo__error" data-test="error-titulo"></p>
+        </div>
+
+        <div class="campo" data-campo="campo-descripcion">
+          <label class="campo__etiqueta" for="campo-descripcion">Descripción</label>
+          <textarea class="campo__control" id="campo-descripcion" data-test="campo-descripcion"
+                    placeholder="Detalles, pasos para reproducirlo, equipo afectado…"></textarea>
+          <p class="campo__error" data-test="error-descripcion"></p>
+        </div>
+
+        <div class="rejilla-2">
+
+          <div class="campo" data-campo="campo-prioridad">
+            <label class="campo__etiqueta" for="campo-prioridad">Prioridad <span aria-hidden="true">*</span></label>
+            <select class="campo__control" id="campo-prioridad" data-test="campo-prioridad"></select>
+            <p class="campo__error" data-test="error-prioridad"></p>
+          </div>
+
+          <!-- RF07 · Solo visible en modo edición -->
+          <div class="campo oculto" id="bloque-estado" data-campo="campo-estado">
+            <label class="campo__etiqueta" for="campo-estado">Estado</label>
+            <select class="campo__control" id="campo-estado" data-test="campo-estado"></select>
+            <p class="campo__error" data-test="error-estado"></p>
+          </div>
+
+          <div class="campo" data-campo="campo-fecha-registro">
+            <label class="campo__etiqueta" for="campo-fecha-registro">Fecha de registro <span aria-hidden="true">*</span></label>
+            <input class="campo__control" type="date" id="campo-fecha-registro" data-test="campo-fecha-registro">
+            <p class="campo__error" data-test="error-fecha-registro"></p>
+          </div>
+
+          <!-- Regla 5 · Solo visible en modo edición -->
+          <div class="campo oculto" id="bloque-fecha-resolucion" data-campo="campo-fecha-resolucion">
+            <label class="campo__etiqueta" for="campo-fecha-resolucion">Fecha de resolución</label>
+            <input class="campo__control" type="date" id="campo-fecha-resolucion" data-test="campo-fecha-resolucion">
+            <p class="campo__error" data-test="error-fecha-resolucion"></p>
+            <p class="campo__ayuda">No puede ser anterior a la fecha de registro.</p>
+          </div>
+
+          <!-- RF06 · Asignación de responsable -->
+          <div class="campo" data-campo="campo-responsable">
+            <label class="campo__etiqueta" for="campo-responsable">Responsable</label>
+            <select class="campo__control" id="campo-responsable" data-test="campo-responsable">
+              <option value="">Sin asignar</option>
+            </select>
+            <p class="campo__error" data-test="error-responsable"></p>
+          </div>
+
+        </div>
+
+        <div class="acciones-pie">
+          <button type="submit" class="boton boton--primario" id="btn-guardar" data-test="btn-guardar">
+            Crear incidencia
+          </button>
+
+          <!-- RF07 · Reapertura (Regla 3) -->
+          <button type="button" class="boton boton--secundario oculto" id="btn-reabrir" data-test="btn-reabrir">
+            Reabrir incidencia
+          </button>
+
+          <!-- Regla 6 · Solo para administradores -->
+          <button type="button" class="boton boton--peligro oculto" id="btn-eliminar" data-test="btn-eliminar"
+                  style="margin-left:auto">
+            Eliminar
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ========================= RF09 · Historial ========================== -->
+    <section class="panel oculto" id="panel-historial" aria-label="Historial de cambios">
+      <h2 class="panel__titulo">Historial de cambios</h2>
+      <ul class="historial" id="historial" data-test="historial"></ul>
+      <p class="texto-suave oculto" id="historial-vacio" data-test="historial-vacio">
+        Todavía no se ha registrado ningún cambio en esta incidencia.
+      </p>
+    </section>
+
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/incidencias.js"></script>
+  <script>iniciarIncidencia();</script>
+</body>
+</html>

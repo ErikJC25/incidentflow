@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IncidentFlow — Acceso</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <main class="acceso">
+    <div class="acceso__tarjeta">
+
+      <header class="acceso__encabezado">
+        <div class="marca">
+          <span class="marca__icono" aria-hidden="true">IF</span>
+          <span>IncidentFlow</span>
+        </div>
+        <p class="acceso__lema">Gestión de incidencias tecnológicas · TechSolutions</p>
+      </header>
+
+      <!-- Pestañas: iniciar sesión / registrarse -->
+      <div class="pestanas" role="tablist" aria-label="Acceso a la plataforma">
+        <button
+          type="button"
+          class="pestanas__boton"
+          id="pestana-login"
+          data-test="tab-login"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-login">Iniciar sesión</button>
+        <button
+          type="button"
+          class="pestanas__boton"
+          id="pestana-registro"
+          data-test="tab-registro"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-registro">Registrarse</button>
+      </div>
+
+      <!-- ============================ RF02: Login ============================ -->
+      <section id="panel-login" role="tabpanel" aria-labelledby="pestana-login">
+
+        <div class="aviso aviso--error" id="aviso-login" data-test="aviso-login" role="alert"></div>
+
+        <form id="form-login" data-test="form-login" novalidate>
+
+          <div class="campo" data-campo="login-email">
+            <label class="campo__etiqueta" for="login-email">Correo electrónico</label>
+            <input
+              class="campo__control"
+              type="email"
+              id="login-email"
+              name="email"
+              data-test="login-email"
+              autocomplete="email"
+              placeholder="nombre@empresa.com">
+            <p class="campo__error" data-test="error-login-email"></p>
+          </div>
+
+          <div class="campo" data-campo="login-password">
+            <label class="campo__etiqueta" for="login-password">Contraseña</label>
+            <input
+              class="campo__control"
+              type="password"
+              id="login-password"
+              name="password"
+              data-test="login-password"
+              autocomplete="current-password"
+              placeholder="••••••••">
+            <p class="campo__error" data-test="error-login-password"></p>
+          </div>
+
+          <button
+            type="submit"
+            class="boton boton--primario boton--bloque"
+            id="btn-login"
+            data-test="btn-login">Iniciar sesión</button>
+
+        </form>
+
+        <div class="separador-superior">
+          <p class="texto-suave centrado" style="font-size:.82rem">
+            Cuentas de demostración (modo sin backend):<br>
+            <strong>admin@incidentflow.ec</strong> / Admin123 &nbsp;·&nbsp;
+            <strong>mateo@incidentflow.ec</strong> / Usuario123
+          </p>
+        </div>
+
+      </section>
+
+      <!-- ========================== RF01: Registro =========================== -->
+      <section id="panel-registro" class="oculto" role="tabpanel" aria-labelledby="pestana-registro">
+
+        <div class="aviso" id="aviso-registro" data-test="aviso-registro" role="alert"></div>
+
+        <form id="form-registro" data-test="form-registro" novalidate>
+
+          <div class="campo" data-campo="registro-nombre">
+            <label class="campo__etiqueta" for="registro-nombre">Nombre completo</label>
+            <input
+              class="campo__control"
+              type="text"
+              id="registro-nombre"
+              name="nombre"
+              data-test="registro-nombre"
+              autocomplete="name"
+              placeholder="Mateo Pérez">
+            <p class="campo__error" data-test="error-registro-nombre"></p>
+          </div>
+
+          <div class="campo" data-campo="registro-email">
+            <label class="campo__etiqueta" for="registro-email">Correo electrónico</label>
+            <input
+              class="campo__control"
+              type="email"
+              id="registro-email"
+              name="email"
+              data-test="registro-email"
+              autocomplete="email"
+              placeholder="nombre@empresa.com">
+            <p class="campo__error" data-test="error-registro-email"></p>
+          </div>
+
+          <div class="campo" data-campo="registro-password">
+            <label class="campo__etiqueta" for="registro-password">Contraseña</label>
+            <input
+              class="campo__control"
+              type="password"
+              id="registro-password"
+              name="password"
+              data-test="registro-password"
+              autocomplete="new-password"
+              placeholder="Mínimo 6 caracteres">
+            <p class="campo__error" data-test="error-registro-password"></p>
+            <p class="campo__ayuda">Debe tener al menos 6 caracteres.</p>
+          </div>
+
+          <button
+            type="submit"
+            class="boton boton--primario boton--bloque"
+            id="btn-registro"
+            data-test="btn-registro">Crear cuenta</button>
+
+        </form>
+
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
