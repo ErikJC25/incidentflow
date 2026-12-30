@@ -1,0 +1,18 @@
+# Override especifico para el ambiente TEST (pruebas automatizadas / CI).
+# Uso:
+#   docker compose -f compose.yaml -f compose.test.yaml --env-file .env.test up -d --build
+
+services:
+  db:
+    tmpfs:
+      - /var/lib/postgresql/data
+    restart: "no"
+
+  backend:
+    environment:
+      APP_ENV: test
+      LOG_LEVEL: INFO
+    restart: "no"
+
+  frontend:
+    restart: "no"
